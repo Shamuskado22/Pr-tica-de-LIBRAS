@@ -1,0 +1,2263 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PraticaLIBRAS — Aprenda e Pratique LIBRAS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#eef2ff",
+                100: "#e0e7ff",
+                500: "#4f46e5",
+                600: "#4338ca",
+                700: "#3730a3",
+              },
+              accent: {
+                50: "#f0fdfa",
+                100: "#ccfbf1",
+                500: "#14b8a6",
+                600: "#0d9488",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #f8fafc;
+        color: #0f172a;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Animação 3D para os Flashcards */
+      .perspective-1000 {
+        perspective: 1000px;
+      }
+      .transform-style-3d {
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .backface-hidden {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+      .rotate-y-180 {
+        transform: rotateY(180deg);
+      }
+      /* Barra de rolagem suave */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      .tab-active {
+        background-color: #eef2ff;
+        color: #4338ca;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col md:flex-row">
+    <!-- Navegação Lateral (Desktop) / Topo (Mobile) -->
+    <aside
+      class="bg-white border-b md:border-b-0 md:border-r border-slate-200 w-full md:w-64 md:min-h-screen flex flex-col shrink-0 z-20"
+    >
+      <div
+        class="p-4 md:p-6 flex items-center justify-between border-b border-slate-100"
+      >
+        <div
+          class="flex items-center gap-3 cursor-pointer"
+          onclick="switchTab('dashboard')"
+        >
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center text-white shadow-md"
+          >
+            <i class="fa-solid fa-hands-asl-interpreting text-lg"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg leading-tight text-slate-900">
+              Pratica<span class="text-brand-600">LIBRAS</span>
+            </h1>
+            <p class="text-[11px] font-medium text-slate-500">
+              Estudo Interativo
+            </p>
+          </div>
+        </div>
+        <!-- Badge de XP Mobile -->
+        <div
+          class="flex md:hidden items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-bold border border-amber-200"
+        >
+          <i class="fa-solid fa-bolt text-amber-500"></i>
+          <span id="mobile-xp">0 XP</span>
+        </div>
+      </div>
+
+      <nav
+        class="p-2 md:p-4 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible no-scrollbar"
+      >
+        <button
+          onclick="switchTab('dashboard')"
+          data-tab="dashboard"
+          class="nav-btn tab-active flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition whitespace-nowrap"
+        >
+          <i class="fa-solid fa-house w-5 text-center"></i>
+          <span>Início</span>
+        </button>
+        <button
+          onclick="switchTab('dictionary')"
+          data-tab="dictionary"
+          class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition whitespace-nowrap"
+        >
+          <i class="fa-solid fa-book-open w-5 text-center"></i>
+          <span>Banco de Sinais</span>
+        </button>
+        <button
+          onclick="switchTab('flashcards')"
+          data-tab="flashcards"
+          class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition whitespace-nowrap"
+        >
+          <i class="fa-solid fa-clone w-5 text-center"></i>
+          <span>Flashcards</span>
+        </button>
+        <button
+          onclick="switchTab('quiz')"
+          data-tab="quiz"
+          class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition whitespace-nowrap"
+        >
+          <i class="fa-solid fa-circle-question w-5 text-center"></i>
+          <span>Modo Quiz</span>
+        </button>
+        <button
+          onclick="switchTab('datilologia')"
+          data-tab="datilologia"
+          class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition whitespace-nowrap"
+        >
+          <i class="fa-solid fa-hand w-5 text-center"></i>
+          <span>Datilologia</span>
+        </button>
+        <button
+          onclick="switchTab('custom')"
+          data-tab="custom"
+          class="nav-btn flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition whitespace-nowrap"
+        >
+          <i class="fa-solid fa-folder-plus w-5 text-center"></i>
+          <span>Meus Sinais</span>
+        </button>
+      </nav>
+
+      <!-- Card de Resumo Desktop -->
+      <div
+        class="hidden md:block mt-auto p-4 m-4 bg-slate-50 rounded-2xl border border-slate-200/60"
+      >
+        <div class="flex items-center justify-between mb-2">
+          <span
+            class="text-xs font-bold text-slate-500 uppercase tracking-wider"
+            >Seu Nível</span
+          >
+          <span
+            id="sidebar-level"
+            class="text-xs font-extrabold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md"
+            >Nível 1</span
+          >
+        </div>
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fa-solid fa-bolt text-amber-500"></i>
+          <span id="sidebar-xp" class="font-extrabold text-slate-800"
+            >0 XP</span
+          >
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+          <div
+            id="sidebar-xp-bar"
+            class="bg-gradient-to-r from-brand-500 to-accent-500 h-2 rounded-full transition-all duration-500"
+            style="width: 10%"
+          ></div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-2">
+          Continue praticando todos os dias para manter sua sequência!
+        </p>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 p-4 md:p-8 max-w-6xl mx-auto w-full pb-20 md:pb-12">
+      <!-- Toast de Notificação -->
+      <div
+        id="toast"
+        class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none"
+      >
+        <div
+          class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium"
+        >
+          <i
+            id="toast-icon"
+            class="fa-solid fa-check-circle text-accent-400"
+          ></i>
+          <span id="toast-msg">Ação realizada com sucesso!</span>
+        </div>
+      </div>
+
+      <!-- ABA 1: DASHBOARD / INÍCIO -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <div
+          class="bg-gradient-to-r from-brand-600 via-brand-500 to-accent-600 rounded-3xl p-6 md:p-8 text-white shadow-lg relative overflow-hidden"
+        >
+          <div class="relative z-10 max-w-2xl">
+            <span
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-semibold mb-4"
+            >
+              <i class="fa-solid fa-sparkles"></i> Bem-vindo(a) ao PraticaLIBRAS
+            </span>
+            <h2 class="text-2xl md:text-3xl font-extrabold mb-2">
+              Sua jornada na Língua Brasileira de Sinais começa aqui!
+            </h2>
+            <p class="text-brand-50 text-sm md:text-base mb-6 leading-relaxed">
+              Explore os 5 parâmetros da LIBRAS, teste sua memória com
+              flashcards, desafie-se no quiz e pratique a datilologia do seu
+              nome.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button
+                onclick="switchTab('dictionary')"
+                class="bg-white text-brand-700 hover:bg-brand-50 px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition flex items-center gap-2"
+              >
+                <i class="fa-solid fa-book-open"></i> Explorar Sinais
+              </button>
+              <button
+                onclick="switchTab('quiz')"
+                class="bg-brand-700/60 hover:bg-brand-700 text-white border border-white/20 px-5 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2"
+              >
+                <i class="fa-solid fa-play"></i> Iniciar Quiz
+              </button>
+            </div>
+          </div>
+          <div
+            class="hidden lg:flex absolute right-8 bottom-4 text-white/15 text-9xl pointer-events-none"
+          >
+            <i class="fa-solid fa-hands-asl-interpreting"></i>
+          </div>
+        </div>
+
+        <!-- Cards de Estatísticas -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div
+            class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+          >
+            <div
+              class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3"
+            >
+              <i class="fa-solid fa-check-double text-lg"></i>
+            </div>
+            <p
+              class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
+            >
+              Dominados
+            </p>
+            <p
+              id="stat-mastered"
+              class="text-2xl font-extrabold text-slate-900 mt-1"
+            >
+              0 / 0
+            </p>
+          </div>
+
+          <div
+            class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+          >
+            <div
+              class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3"
+            >
+              <i class="fa-solid fa-bullseye text-lg"></i>
+            </div>
+            <p
+              class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
+            >
+              Acerto no Quiz
+            </p>
+            <p
+              id="stat-accuracy"
+              class="text-2xl font-extrabold text-slate-900 mt-1"
+            >
+              0%
+            </p>
+          </div>
+
+          <div
+            class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+          >
+            <div
+              class="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center mb-3"
+            >
+              <i class="fa-solid fa-fire text-lg"></i>
+            </div>
+            <p
+              class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
+            >
+              Sequência
+            </p>
+            <p
+              id="stat-streak"
+              class="text-2xl font-extrabold text-slate-900 mt-1"
+            >
+              1 dia
+            </p>
+          </div>
+
+          <div
+            class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+          >
+            <div
+              class="w-10 h-10 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center mb-3"
+            >
+              <i class="fa-solid fa-bolt text-lg"></i>
+            </div>
+            <p
+              class="text-xs font-semibold text-slate-500 uppercase tracking-wider"
+            >
+              Total de XP
+            </p>
+            <p id="stat-xp" class="text-2xl font-extrabold text-slate-900 mt-1">
+              0 XP
+            </p>
+          </div>
+        </div>
+
+        <!-- Acesso Rápido aos Módulos -->
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 mb-4">
+            Módulos de Prática
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button
+              onclick="switchTab('flashcards')"
+              class="text-left bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-brand-300 hover:shadow-md transition group"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 group-hover:scale-110 transition"
+              >
+                <i class="fa-solid fa-clone text-xl"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 mb-1">Flashcards</h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Teste sua memória virando os cartões para revisar os 5
+                parâmetros.
+              </p>
+            </button>
+
+            <button
+              onclick="switchTab('quiz')"
+              class="text-left bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-accent-300 hover:shadow-md transition group"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4 group-hover:scale-110 transition"
+              >
+                <i class="fa-solid fa-trophy text-xl"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 mb-1">Quiz Interativo</h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Responda perguntas de múltipla escolha e ganhe XP a cada acerto.
+              </p>
+            </button>
+
+            <button
+              onclick="switchTab('datilologia')"
+              class="text-left bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-amber-300 hover:shadow-md transition group"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:scale-110 transition"
+              >
+                <i class="fa-solid fa-hand text-xl"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 mb-1">Datilologia</h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Soletração automática de palavras com o alfabeto manual.
+              </p>
+            </button>
+
+            <button
+              onclick="switchTab('custom')"
+              class="text-left bg-white p-5 rounded-2xl border border-slate-200/80 hover:border-rose-300 hover:shadow-md transition group"
+            >
+              <div
+                class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4 group-hover:scale-110 transition"
+              >
+                <i class="fa-solid fa-folder-plus text-xl"></i>
+              </div>
+              <h4 class="font-bold text-slate-900 mb-1">Meus Sinais</h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                Cadastre novos sinais aprendidos em aula no seu caderno digital.
+              </p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dica dos 5 Parâmetros -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6">
+          <h3
+            class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2"
+          >
+            <i class="fa-solid fa-lightbulb text-amber-500"></i> Os 5 Parâmetros
+            da LIBRAS
+          </h3>
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs"
+          >
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-bold text-brand-700 block mb-1"
+                >1. Configuração de Mão (CM)</span
+              >
+              <p class="text-slate-600">
+                Forma que a mão assume durante o sinal.
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-bold text-brand-700 block mb-1"
+                >2. Ponto de Articulação (PA)</span
+              >
+              <p class="text-slate-600">
+                Local no corpo ou espaço neutro onde o sinal é feito.
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-bold text-brand-700 block mb-1"
+                >3. Movimento (M)</span
+              >
+              <p class="text-slate-600">
+                Deslocamento da mão (reto, circular, vibração, ou sem
+                movimento).
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-bold text-brand-700 block mb-1"
+                >4. Orientação da Palma (OP)</span
+              >
+              <p class="text-slate-600">
+                Direção para onde a palma da mão aponta.
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="font-bold text-brand-700 block mb-1"
+                >5. Expressão Facial (EF)</span
+              >
+              <p class="text-slate-600">
+                Essencial para a entonação, gramática e emoção do sinal.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: BANCO DE SINAIS (DICIONÁRIO) -->
+      <section id="tab-dictionary" class="tab-content hidden space-y-6">
+        <div
+          class="flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">
+              Banco de Sinais
+            </h2>
+            <p class="text-sm text-slate-500">
+              Consulte os 5 parâmetros, favorite e marque os sinais que você já
+              domina.
+            </p>
+          </div>
+          <div class="relative w-full md:w-72">
+            <i
+              class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"
+            ></i>
+            <input
+              id="dict-search"
+              type="text"
+              placeholder="Buscar sinal ou parâmetro..."
+              oninput="renderDictionary()"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+        </div>
+
+        <!-- Filtros de Categoria -->
+        <div
+          id="dict-categories"
+          class="flex gap-2 overflow-x-auto pb-2 no-scrollbar"
+        >
+          <!-- Gerado via JS -->
+        </div>
+
+        <!-- Grade de Sinais -->
+        <div
+          id="dict-grid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          <!-- Gerado via JS -->
+        </div>
+      </section>
+
+      <!-- ABA 3: FLASHCARDS INTERATIVOS -->
+      <section id="tab-flashcards" class="tab-content hidden space-y-6">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Flashcards</h2>
+            <p class="text-sm text-slate-500">
+              Clique no cartão para virar e conferir os parâmetros da LIBRAS.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select
+              id="fc-category"
+              onchange="initFlashcards()"
+              class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"
+            >
+              <option value="Todos">Todas as Categorias</option>
+            </select>
+            <button
+              onclick="toggleFlashcardMode()"
+              id="fc-mode-btn"
+              class="bg-brand-50 text-brand-700 hover:bg-brand-100 px-3 py-2 rounded-xl text-sm font-bold transition whitespace-nowrap"
+            >
+              <i class="fa-solid fa-repeat mr-1"></i> Inverter Face
+            </button>
+          </div>
+        </div>
+
+        <div class="max-w-xl mx-auto">
+          <div
+            class="flex items-center justify-between text-xs font-bold text-slate-500 mb-3"
+          >
+            <span id="fc-counter">Sinal 1 de 10</span>
+            <span
+              id="fc-status-badge"
+              class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600"
+              >Em estudo</span
+            >
+          </div>
+
+          <!-- Cartão 3D -->
+          <div
+            class="perspective-1000 w-full h-96 cursor-pointer"
+            onclick="flipFlashcard()"
+          >
+            <div
+              id="flashcard-inner"
+              class="relative w-full h-full transform-style-3d"
+            >
+              <!-- Frente -->
+              <div
+                class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-slate-200 shadow-md p-6 md:p-8 flex flex-col items-center justify-center text-center"
+              >
+                <span
+                  id="fc-front-cat"
+                  class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-3 py-1 rounded-full mb-4"
+                  >Categoria</span
+                >
+                <div id="fc-front-visual" class="text-6xl mb-4">👋</div>
+                <h3
+                  id="fc-front-title"
+                  class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2"
+                >
+                  Olá / Oi
+                </h3>
+                <p id="fc-front-hint" class="text-sm text-slate-500 max-w-sm">
+                  Clique no cartão para revelar os 5 parâmetros
+                </p>
+              </div>
+
+              <!-- Verso -->
+              <div
+                class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl shadow-xl p-6 md:p-8 flex flex-col justify-between"
+              >
+                <div>
+                  <div
+                    class="flex items-center justify-between mb-4 border-b border-white/10 pb-3"
+                  >
+                    <h3 id="fc-back-title" class="text-xl font-extrabold">
+                      Olá / Oi
+                    </h3>
+                    <span
+                      id="fc-back-cat"
+                      class="text-[11px] font-bold bg-white/15 px-2.5 py-1 rounded-full"
+                      >Cumprimentos</span
+                    >
+                  </div>
+                  <div
+                    id="fc-back-params"
+                    class="space-y-2.5 text-xs md:text-sm text-slate-200"
+                  >
+                    <!-- Preenchido via JS -->
+                  </div>
+                </div>
+                <p class="text-[11px] text-center text-slate-400">
+                  Clique para voltar à frente
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controles do Flashcard -->
+          <div class="flex items-center justify-between mt-6 gap-3">
+            <button
+              onclick="prevFlashcard()"
+              class="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-arrow-left"></i> Anterior
+            </button>
+            <button
+              onclick="markFlashcardMastered()"
+              id="fc-master-btn"
+              class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm"
+            >
+              <i class="fa-solid fa-check"></i> Dominado (+10 XP)
+            </button>
+            <button
+              onclick="nextFlashcard()"
+              class="flex-1 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2"
+            >
+              Próximo <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: MODO QUIZ -->
+      <section id="tab-quiz" class="tab-content hidden space-y-6">
+        <div class="max-w-2xl mx-auto">
+          <div
+            id="quiz-start-screen"
+            class="bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm"
+          >
+            <div
+              class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-4 text-3xl"
+            >
+              <i class="fa-solid fa-brain"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">
+              Desafio dos Parâmetros
+            </h2>
+            <p class="text-slate-500 text-sm mb-6 max-w-md mx-auto">
+              Responda 5 perguntas sobre configuração de mão, ponto de
+              articulação e movimento dos sinais em LIBRAS. Cada acerto vale
+              <strong>+20 XP</strong>!
+            </p>
+            <button
+              onclick="startQuiz()"
+              class="bg-brand-600 hover:bg-brand-700 text-white px-8 py-3.5 rounded-xl font-bold text-sm shadow-md transition inline-flex items-center gap-2"
+            >
+              <i class="fa-solid fa-play"></i> Começar Rodada
+            </button>
+          </div>
+
+          <div
+            id="quiz-active-screen"
+            class="hidden bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm space-y-6"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                id="quiz-progress-text"
+                class="text-xs font-bold text-slate-500 uppercase tracking-wider"
+                >Pergunta 1 de 5</span
+              >
+              <span
+                id="quiz-score-badge"
+                class="text-xs font-bold bg-amber-50 text-amber-700 px-3 py-1 rounded-full"
+                >0 acertos</span
+              >
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div
+                id="quiz-progress-bar"
+                class="bg-brand-500 h-2 rounded-full transition-all duration-300"
+                style="width: 20%"
+              ></div>
+            </div>
+
+            <div class="space-y-2">
+              <span
+                id="quiz-q-badge"
+                class="inline-block text-[11px] font-bold bg-brand-50 text-brand-700 px-2.5 py-1 rounded-md"
+                >Parâmetro</span
+              >
+              <h3
+                id="quiz-question"
+                class="text-lg md:text-xl font-bold text-slate-900 leading-snug"
+              ></h3>
+            </div>
+
+            <div id="quiz-options" class="grid grid-cols-1 gap-3">
+              <!-- Opções geradas via JS -->
+            </div>
+
+            <div
+              id="quiz-feedback"
+              class="hidden p-4 rounded-2xl text-sm border"
+            >
+              <p id="quiz-feedback-title" class="font-bold mb-1"></p>
+              <p id="quiz-feedback-desc" class="text-xs opacity-90"></p>
+            </div>
+
+            <div class="flex justify-end">
+              <button
+                id="quiz-next-btn"
+                onclick="nextQuizQuestion()"
+                class="hidden bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition"
+              >
+                Próxima Pergunta <i class="fa-solid fa-arrow-right ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="quiz-result-screen"
+            class="hidden bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm space-y-4"
+          >
+            <div id="quiz-result-emoji" class="text-6xl mb-2">🎉</div>
+            <h2 class="text-2xl font-extrabold text-slate-900">
+              Rodada Concluída!
+            </h2>
+            <p id="quiz-result-summary" class="text-slate-600 text-sm"></p>
+            <div
+              class="inline-flex items-center gap-2 bg-amber-50 text-amber-700 px-4 py-2 rounded-xl font-bold text-sm border border-amber-200"
+            >
+              <i class="fa-solid fa-bolt"></i>
+              <span id="quiz-result-xp">+0 XP ganhos!</span>
+            </div>
+            <div class="pt-4">
+              <button
+                onclick="startQuiz()"
+                class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition"
+              >
+                <i class="fa-solid fa-rotate-right mr-1"></i> Jogar Novamente
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: DATILOLOGIA (SOLETRAÇÃO) -->
+      <section id="tab-datilologia" class="tab-content hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">
+            Prática de Datilologia
+          </h2>
+          <p class="text-sm text-slate-500">
+            Digite uma palavra (ex.: seu nome) para visualizar o passo a passo
+            de cada letra no alfabeto manual.
+          </p>
+        </div>
+
+        <div
+          class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-5"
+        >
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="dati-input"
+              type="text"
+              maxlength="20"
+              placeholder="Digite uma palavra (ex: MARIA)"
+              value="LIBRAS"
+              class="flex-1 px-4 py-3 rounded-xl border border-slate-200 text-base font-bold uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+            <button
+              onclick="startDatilologia()"
+              class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-hands"></i> Soletrar
+            </button>
+          </div>
+
+          <!-- Visor Principal -->
+          <div
+            class="bg-slate-50 rounded-2xl border border-slate-200/80 p-6 md:p-8 text-center flex flex-col items-center justify-center min-h-[260px]"
+          >
+            <div
+              id="dati-letter-display"
+              class="w-24 h-24 rounded-3xl bg-white shadow-md border border-slate-200 flex items-center justify-center text-5xl font-extrabold text-brand-600 mb-4"
+            >
+              L
+            </div>
+            <h3
+              id="dati-word-preview"
+              class="text-sm font-bold tracking-[0.3em] text-slate-400 uppercase mb-3"
+            >
+              LIBRAS
+            </h3>
+            <p
+              id="dati-hand-desc"
+              class="text-sm text-slate-700 max-w-md bg-white px-4 py-3 rounded-xl border border-slate-200/60"
+            >
+              Mão aberta com o indicador apontando para cima e o polegar
+              estendido para o lado formando um "L".
+            </p>
+          </div>
+
+          <!-- Controles de Reprodução -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+              <button
+                onclick="datiPrev()"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 w-10 h-10 rounded-xl flex items-center justify-center transition"
+              >
+                <i class="fa-solid fa-backward-step"></i>
+              </button>
+              <button
+                id="dati-play-btn"
+                onclick="datiTogglePlay()"
+                class="bg-brand-600 hover:bg-brand-700 text-white px-5 h-10 rounded-xl font-bold text-sm flex items-center gap-2 transition"
+              >
+                <i class="fa-solid fa-play"></i> Automático
+              </button>
+              <button
+                onclick="datiNext()"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 w-10 h-10 rounded-xl flex items-center justify-center transition"
+              >
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+            </div>
+
+            <div
+              class="flex items-center gap-3 text-xs font-bold text-slate-600"
+            >
+              <span>Velocidade:</span>
+              <select
+                id="dati-speed"
+                onchange="
+                  if (datiTimer) {
+                    datiStop();
+                    datiPlay();
+                  }
+                "
+                class="bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none"
+              >
+                <option value="2000">Lento (2s)</option>
+                <option value="1200" selected>Normal (1.2s)</option>
+                <option value="700">Rápido (0.7s)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 6: MEUS SINAIS (CRUD) -->
+      <section id="tab-custom" class="tab-content hidden space-y-6">
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Meus Sinais</h2>
+            <p class="text-sm text-slate-500">
+              Cadastre os sinais que você aprendeu em aula para estudar depois.
+            </p>
+          </div>
+          <button
+            onclick="openCustomModal()"
+            class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition flex items-center gap-2 self-start"
+          >
+            <i class="fa-solid fa-plus"></i> Novo Sinal
+          </button>
+        </div>
+
+        <div
+          id="custom-list"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+          <!-- Gerado via JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL PARA CRIAR/EDITAR SINAL PERSONALIZADO -->
+    <div
+      id="custom-modal"
+      class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">
+            Cadastrar Novo Sinal
+          </h3>
+          <button
+            onclick="closeCustomModal()"
+            class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center"
+          >
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+        <form
+          id="custom-form"
+          onsubmit="saveCustomSign(event)"
+          class="space-y-4"
+        >
+          <input type="hidden" id="custom-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1"
+                >Nome do Sinal *</label
+              >
+              <input
+                id="c-name"
+                type="text"
+                required
+                placeholder="Ex: Saudade"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1"
+                >Categoria *</label
+              >
+              <select
+                id="c-category"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="Cumprimentos">Cumprimentos</option>
+                <option value="Família">Família</option>
+                <option value="Cores">Cores</option>
+                <option value="Números">Números</option>
+                <option value="Verbos do Dia a Dia">Verbos do Dia a Dia</option>
+                <option value="Alfabeto Manual">Alfabeto Manual</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Configuração de Mão (CM) *</label
+            >
+            <input
+              id="c-cm"
+              type="text"
+              required
+              placeholder="Ex: Mão fechada com o indicador em gancho"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Ponto de Articulação (PA) *</label
+            >
+            <input
+              id="c-pa"
+              type="text"
+              required
+              placeholder="Ex: No peito, próximo ao coração"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Movimento (M) *</label
+            >
+            <input
+              id="c-mov"
+              type="text"
+              required
+              placeholder="Ex: Circular ou leves batidas"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Expressão Facial / Corporal</label
+            >
+            <input
+              id="c-exp"
+              type="text"
+              placeholder="Ex: Expressão suave/nostálgica"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1"
+              >Notas Extras / Dica de Memorização</label
+            >
+            <textarea
+              id="c-notes"
+              rows="2"
+              placeholder="Anotações da aula..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            ></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onclick="closeCustomModal()"
+              class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-xl text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white transition"
+            >
+              Salvar Sinal
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // ==========================================
+      // BANCO DE DADOS INICIAL DE SINAIS EM LIBRAS
+      // ==========================================
+      const DEFAULT_SIGNS = [
+        {
+          id: "por-favor-app",
+          name: "Por favor",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "🙏",
+          cm: "Mão aberta em 'B'.",
+          pa: "Frente ao peito.",
+          mov: "Circular no sentido horário.",
+          op: "Palma voltada para o peito.",
+          exp: "Expressão leve e gentil.",
+        },
+        {
+          id: "desculpa-app",
+          name: "Desculpa",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "🙇",
+          cm: "Mão aberta em 'B'.",
+          pa: "Frente ao peito.",
+          mov: "Circular no sentido horário.",
+          op: "Palma voltada para o peito.",
+          exp: "Expressão de arrependimento ou pedido de licença.",
+        },
+        {
+          id: "obrigado-app",
+          name: "Obrigado",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "🤝",
+          cm: "Mão aberta com dedos unidos.",
+          pa: "Testa ou queixo.",
+          mov: "Deslocar para frente e levemente para baixo.",
+          op: "Palma voltada para dentro no início.",
+          exp: "Sorriso discreto e receptivo.",
+        },
+        {
+          id: "bom-dia-app",
+          name: "Bom dia",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "🌅",
+          cm: "Mão fechada ou aberta em 'B' (variação regional).",
+          pa: "Frente ao corpo / altura do peito.",
+          mov: "Traçado curto associando 'bom' e 'dia'.",
+          op: "Palma para cima ou para o lado.",
+          exp: "Expressão cordial e aberta.",
+        },
+        {
+          id: "tudo-bem-app",
+          name: "Tudo bem?",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "👌",
+          cm: "Mão em 'L' ou polegar e indicador unidos.",
+          pa: "Espaço neutro à frente do peito.",
+          mov: "Leve movimento para frente ou oscilação curta.",
+          op: "Palma voltada para o interlocutor.",
+          exp: "Sobrancelhas levemente elevadas (marca de pergunta).",
+        },
+        {
+          id: "agua-app",
+          name: "Água",
+          category: "Cotidiano",
+          level: "Fácil",
+          emoji: "💧",
+          cm: "Mão em 'L' (polegar e indicador estendidos).",
+          pa: "Próximo ao queixo / boca.",
+          mov: "Toques repetidos e curtos no queixo.",
+          op: "Dorso/lado da mão voltado para fora.",
+          exp: "Neutra.",
+        },
+        {
+          id: "comer-app",
+          name: "Comer",
+          category: "Cotidiano",
+          level: "Fácil",
+          emoji: "🍽️",
+          cm: "Mão com pontas dos dedos reunidas.",
+          pa: "Frente à boca.",
+          mov: "Levar os dedos à boca em movimentos curtos.",
+          op: "Palma voltada para a boca.",
+          exp: "Neutra ou leve abertura labial.",
+        },
+        {
+          id: "ajuda-app",
+          name: "Ajuda",
+          category: "Ações",
+          level: "Médio",
+          emoji: "🆘",
+          cm: "Mão de apoio aberta; mão ativa fechada com polegar para cima.",
+          pa: "Espaço neutro à frente do tronco.",
+          mov: "Mão ativa apoia-se na base da outra e ambas sobem juntas.",
+          op: "Palma da base para cima; polegar ativo para cima.",
+          exp: "Solicitação ou disposição, conforme o contexto.",
+        },
+        {
+          id: "entender-app",
+          name: "Entender",
+          category: "Cognição",
+          level: "Fácil",
+          emoji: "💡",
+          cm: "Mão fechada com indicador estendido.",
+          pa: "Próximo à têmpora / testa.",
+          mov: "Movimento rápido para cima (ou estalo visual do indicador).",
+          op: "Indicador voltado para cima ou levemente para frente.",
+          exp: "Assentimento ou confirmação.",
+        },
+        {
+          id: "familia-app",
+          name: "Família",
+          category: "Pessoas",
+          level: "Médio",
+          emoji: "👨‍👩‍👧‍👦",
+          cm: "Mãos em 'F' (indicador e polegar em círculo, demais dedos estendidos).",
+          pa: "Frente ao peito.",
+          mov: "Movimento circular unindo as duas mãos.",
+          op: "Palmas voltadas uma para a outra / para dentro.",
+          exp: "Acolhedora.",
+        },
+        {
+          id: "nome-app",
+          name: "Nome",
+          category: "Identidade",
+          level: "Fácil",
+          emoji: "🏷️",
+          cm: "Indicador e médio estendidos (ou configuração em 'U').",
+          pa: "Espaço neutro à frente do corpo.",
+          mov: "Toque duplo ou leve cruzamento dos dedos.",
+          op: "Palmas para baixo ou para o lado.",
+          exp: "Neutra ou interrogativa (se perguntar 'qual seu nome?').",
+        },
+        {
+          id: "aprender-app",
+          name: "Aprender",
+          category: "Educação",
+          level: "Fácil",
+          emoji: "📚",
+          cm: "Mão aberta com dedos reunidos.",
+          pa: "Palma da mão passiva / testa.",
+          mov: "Puxar o sinal da área externa para dentro da cabeça/testa.",
+          op: "Palma voltada para o corpo ao finalizar.",
+          exp: "Focada.",
+        },
+        {
+          id: "sim-app",
+          name: "Sim",
+          category: "Respostas",
+          level: "Fácil",
+          emoji: "✅",
+          cm: "Mão fechada (punho).",
+          pa: "Altura do ombro / espaço neutro.",
+          mov: "Movimento vertical curto para baixo (como aceno).",
+          op: "Dorso para fora ou para o lado.",
+          exp: "Cabeça acenando afirmativamente.",
+        },
+        {
+          id: "hospital-app",
+          name: "Hospital",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "🏥",
+          cm: "Mão aberta em 'B' ou indicador e médio estendidos formando cruz.",
+          pa: "Frente ao peito ou braço/ombro.",
+          mov: "Traçar uma cruz curta ou toque duplo de confirmação.",
+          op: "Palma voltada para a frente ou para o lado.",
+          exp: "Neutra ou atenta.",
+        },
+        {
+          id: "medico-app",
+          name: "Médico",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "🩺",
+          cm: "Mão em 'L' ou indicador e médio tocando o pulso.",
+          pa: "Pulso do braço oposto.",
+          mov: "Dois toques leves no ponto do pulso.",
+          op: "Palma voltada para baixo ou para o lado.",
+          exp: "Neutra ou cordial.",
+        },
+        {
+          id: "enfermeiro-app",
+          name: "Enfermeiro",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "👩‍⚕️",
+          cm: "Mão aberta em 'B' ou dedos unidos formando faixa.",
+          pa: "Testa ou braço.",
+          mov: "Movimento de faixa/contorno ou toque curto.",
+          op: "Palma voltada para a frente.",
+          exp: "Neutra ou acolhedora.",
+        },
+        {
+          id: "ambulancia-app",
+          name: "Ambulância",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "🚑",
+          cm: "Mão fechada com indicador estendido ou dedos em 'V'.",
+          pa: "Topo da cabeça / espaço neutro alto.",
+          mov: "Oscilação rápida lateral imitando giroflex/sirene.",
+          op: "Palma voltada para a frente ou para baixo.",
+          exp: "Urgente e alerta.",
+        },
+        {
+          id: "emergencia-app",
+          name: "Emergência",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "🚨",
+          cm: "Mãos abertas ou em '5' / 'B'.",
+          pa: "Frente ao peito.",
+          mov: "Movimento rápido e repetitivo para frente e para cima.",
+          op: "Palmas voltadas para fora.",
+          exp: "Sobrancelhas franzidas e expressão de urgência.",
+        },
+        {
+          id: "dor-app",
+          name: "Dor",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "😣",
+          cm: "Indicadores estendidos (ou mãos em garra leve).",
+          pa: "Próximo ao local afetado (ex.: cabeça, peito, barriga).",
+          mov: "Aproximar e afastar as pontas em curtos pulsos.",
+          op: "Pontas voltadas uma para a outra ou para o corpo.",
+          exp: "Contraída, indicando desconforto.",
+        },
+        {
+          id: "dor-de-cabeca-app",
+          name: "Dor de cabeça",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "🤕",
+          cm: "Indicadores ou mãos em 'S' / garra leve.",
+          pa: "Laterais da testa / têmporas.",
+          mov: "Pulsos curtos e repetidos nas têmporas.",
+          op: "Palmas voltadas para a cabeça.",
+          exp: "Expressão de dor ou enxaqueca.",
+        },
+        {
+          id: "febre-app",
+          name: "Febre",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "🌡️",
+          cm: "Dorso da mão ou dedos estendidos.",
+          pa: "Testa.",
+          mov: "Encostar e afastar levemente, ou passar de leve pela testa.",
+          op: "Dorso voltado para a testa.",
+          exp: "Cansaço ou mal-estar.",
+        },
+        {
+          id: "remedio-app",
+          name: "Remédio",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "💊",
+          cm: "Mão em pinça (polegar e indicador) ou palma de apoio.",
+          pa: "Centro da palma da mão passiva / boca.",
+          mov: "Toque curto no centro da palma ou movimento de ingerir.",
+          op: "Palma da mão passiva para cima.",
+          exp: "Neutra ou orientativa.",
+        },
+        {
+          id: "injecao-app",
+          name: "Injeção",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "💉",
+          cm: "Indicador estendido simulando seringa (ou mão em 'G').",
+          pa: "Braço / antebraço oposto.",
+          mov: "Inserção curta e firme seguida de leve empurrão.",
+          op: "Ponta voltada para o braço.",
+          exp: "Neutra ou apreensiva.",
+        },
+        {
+          id: "sangue-app",
+          name: "Sangue",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "🩸",
+          cm: "Dedos estendidos e levemente separados.",
+          pa: "Frente ao peito ou sobre o ferimento.",
+          mov: "Descer os dedos ondulando como escorrimento.",
+          op: "Palmas voltadas para baixo.",
+          exp: "Alerta ou preocupação.",
+        },
+        {
+          id: "ferimento-app",
+          name: "Ferimento",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "🩹",
+          cm: "Mão ativa com dedos curvados sobre a mão passiva.",
+          pa: "Dorso da mão passiva / região atingida.",
+          mov: "Toque ou raspagem curta indicando corte/machucado.",
+          op: "Palma ativa voltada para baixo.",
+          exp: "Cuidado ou incômodo.",
+        },
+        {
+          id: "alergia-app",
+          name: "Alergia",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "🤧",
+          cm: "Mão em garra ou dedos flexionados.",
+          pa: "Nariz / rosto ou braço.",
+          mov: "Coçar ou esfregar levemente em movimentos curtos.",
+          op: "Palma voltada para a pele.",
+          exp: "Irritação ou espirro simulado.",
+        },
+        {
+          id: "falta-de-ar-app",
+          name: "Falta de ar",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "😮‍💨",
+          cm: "Mãos abertas com dedos levemente separados.",
+          pa: "Tórax / peito.",
+          mov: "Movimento de expansão e contração curta no peito.",
+          op: "Palmas voltadas para o tronco.",
+          exp: "Aflição e respiração curta.",
+        },
+        {
+          id: "tontura-app",
+          name: "Tontura",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "💫",
+          cm: "Indicador estendido ou mão aberta.",
+          pa: "Próximo à cabeça / altura dos olhos.",
+          mov: "Pequeno círculo ou giro instável.",
+          op: "Palma voltada para baixo ou para frente.",
+          exp: "Desequilíbrio e olhar incerto.",
+        },
+        {
+          id: "desmaio-app",
+          name: "Desmaio",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "😵",
+          cm: "Mão aberta com dedos relaxados.",
+          pa: "Frente ao rosto / espaço neutro.",
+          mov: "Queda rápida e relaxada para baixo.",
+          op: "Palma voltada para o lado ou para baixo.",
+          exp: "Perda de tônus / fechamento dos olhos.",
+        },
+        {
+          id: "cirurgia-app",
+          name: "Cirurgia",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "🔪",
+          cm: "Indicador estendido (ou mão em 'B' de canto).",
+          pa: "Abdômen / região do procedimento.",
+          mov: "Traçado linear curto simulando incisão.",
+          op: "Borda/ponta voltada para o corpo.",
+          exp: "Séria ou informativa.",
+        },
+        {
+          id: "exame-app",
+          name: "Exame",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "🧪",
+          cm: "Mãos em 'L' ou indicadores próximos aos olhos.",
+          pa: "Frente ao rosto / espaço neutro.",
+          mov: "Movimento de inspeção ou foco de leitura.",
+          op: "Palmas voltadas para frente.",
+          exp: "Investigativa.",
+        },
+        {
+          id: "vacina-app",
+          name: "Vacina",
+          category: "Saúde e Emergências",
+          level: "Fácil",
+          emoji: "🛡️",
+          cm: "Indicador estendido.",
+          pa: "Parte superior do braço (deltoide).",
+          mov: "Toque pontual único e firme.",
+          op: "Ponta voltada para o braço.",
+          exp: "Preventiva / neutra.",
+        },
+        {
+          id: "cuidado-app",
+          name: "Cuidado",
+          category: "Saúde e Emergências",
+          level: "Médio",
+          emoji: "⚠️",
+          cm: "Mãos abertas com palmas voltadas uma para a outra.",
+          pa: "Frente ao peito / espaço neutro.",
+          mov: "Aproximação controlada sem choque.",
+          op: "Palmas voltadas para dentro.",
+          exp: "Atenção e cautela.",
+        },
+
+        {
+          id: "oi",
+          name: "Oi / Olá",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "👋",
+          cm: 'Mão aberta com dedo mínimo estendido ou mão em "O" abrindo.',
+          pa: "Espaço neutro à frente do ombro.",
+          mov: "Movimento semicircular ou leve aceno lateral.",
+          op: "Palma voltada para a frente (interlocutor).",
+          exp: "Sorriso acolhedor e olhar direcionado.",
+        },
+        {
+          id: "obrigado",
+          name: "Obrigado(a)",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "🙏",
+          cm: "Mão plana (configuração em B aberto).",
+          pa: "Testa (com uma ou duas mãos) em direção à frente.",
+          mov: "Reto, saindo da testa e indo em direção ao interlocutor.",
+          op: "Palma voltada para o rosto no início, depois para cima/frente.",
+          exp: "Expressão leve de gratidão.",
+        },
+        {
+          id: "tudo-bem",
+          name: "Tudo bem?",
+          category: "Cumprimentos",
+          level: "Fácil",
+          emoji: "👍",
+          cm: "Sinal de BOM (mão fechada, polegar para fora/cima) + mão aberta.",
+          pa: "Queixo/boca e espaço neutro.",
+          mov: "Abre a mão na frente da boca e faz sinal de positivo.",
+          op: "Palma para o lado/cima.",
+          exp: "Sobrancelhas levemente arqueadas (expressão interrogativa).",
+        },
+        {
+          id: "mae",
+          name: "Mãe",
+          category: "Família",
+          level: "Fácil",
+          emoji: "👩",
+          cm: 'Mão em "A" ou polegar tocando o queixo, seguido de sinal de MULHER.',
+          pa: "Bochecha (deslizando) e depois beijo nas costas da mão.",
+          mov: "Deslizar o polegar na bochecha + beijar o dorso da mão.",
+          op: "Palma para baixo ao beijar o dorso.",
+          exp: "Expressão neutra ou afetuosa.",
+        },
+        {
+          id: "pai",
+          name: "Pai",
+          category: "Família",
+          level: "Fácil",
+          emoji: "👨",
+          cm: 'Mão em "C" ou polegar representando barba (HOMEM) + bênção.',
+          pa: "Queixo e espaço neutro.",
+          mov: "Deslizar o polegar/dedos no queixo + beijar o dorso da mão.",
+          op: "Palma para dentro/baixo.",
+          exp: "Expressão neutra ou respeitosa.",
+        },
+        {
+          id: "irmao",
+          name: "Irmão(ã)",
+          category: "Família",
+          level: "Médio",
+          emoji: "🧑‍🤝‍🧑",
+          cm: "Indicadores estendidos nas duas mãos.",
+          pa: "Espaço neutro na altura do peito.",
+          mov: "Os dois dedos indicadores se batem levemente lado a lado.",
+          op: "Palmas voltadas para baixo.",
+          exp: "Neutra.",
+        },
+        {
+          id: "azul",
+          name: "Azul",
+          category: "Cores",
+          level: "Médio",
+          emoji: "🔵",
+          cm: 'Mão formando a letra "A" que abre para o "L".',
+          pa: "Espaço neutro na altura do ombro.",
+          mov: "Movimento curto para o lado enquanto transforma o A em L.",
+          op: "Palma voltada para a frente.",
+          exp: "Neutra.",
+        },
+        {
+          id: "vermelho",
+          name: "Vermelho",
+          category: "Cores",
+          level: "Fácil",
+          emoji: "🔴",
+          cm: "Dedo indicador estendido.",
+          pa: "Lábio inferior (boca).",
+          mov: "Curvar o indicador levemente tocando o lábio para baixo, repetidamente.",
+          op: "Palma voltada para dentro/baixo.",
+          exp: "Neutra.",
+        },
+        {
+          id: "verde",
+          name: "Verde",
+          category: "Cores",
+          level: "Fácil",
+          emoji: "🟢",
+          cm: 'Mão em "V" deslizando no dorso da outra mão fechada.',
+          pa: "Dorso da mão de apoio.",
+          mov: 'Deslizar o "V" para frente e para trás.',
+          op: "Palma da mão de apoio para baixo.",
+          exp: "Neutra.",
+        },
+        {
+          id: "numero-1",
+          name: "Número 1",
+          category: "Números",
+          level: "Fácil",
+          emoji: "1️⃣",
+          cm: "Mão fechada com apenas o dedo indicador levantado.",
+          pa: "Espaço neutro.",
+          mov: "Sem movimento (estático).",
+          op: "Palma voltada para dentro (em direção ao sinalizante).",
+          exp: "Neutra.",
+        },
+        {
+          id: "numero-5",
+          name: "Número 5",
+          category: "Números",
+          level: "Fácil",
+          emoji: "5️⃣",
+          cm: 'Mão em "5" (dedos separados, polegar e indicador em gancho).',
+          pa: "Espaço neutro.",
+          mov: "Sem movimento.",
+          op: "Palma voltada para dentro.",
+          exp: "Neutra.",
+        },
+        {
+          id: "estudar",
+          name: "Estudar",
+          category: "Verbos do Dia a Dia",
+          level: "Fácil",
+          emoji: "📚",
+          cm: "Duas mãos abertas (palma para cima).",
+          pa: "Espaço neutro na altura do abdômen.",
+          mov: "Bater levemente o dorso de uma mão sobre a palma da outra, alternando.",
+          op: "Palmas voltadas para cima.",
+          exp: "Expressão concentrada.",
+        },
+        {
+          id: "trabalhar",
+          name: "Trabalhar",
+          category: "Verbos do Dia a Dia",
+          level: "Fácil",
+          emoji: "💼",
+          cm: 'Mãos em "L" (indicador e polegar estendidos).',
+          pa: "Espaço neutro na frente do corpo.",
+          mov: "Alternar para frente e para trás como se estivesse tecendo/operando.",
+          op: "Palmas voltadas para baixo.",
+          exp: "Neutra.",
+        },
+        {
+          id: "aprender",
+          name: "Aprender",
+          category: "Verbos do Dia a Dia",
+          level: "Fácil",
+          emoji: "💡",
+          cm: 'Mão em "5" fechando e abrindo perto da testa.',
+          pa: "Testa.",
+          mov: "Abrir e fechar os dedos duas vezes encostando na testa.",
+          op: "Palma voltada para a testa.",
+          exp: "Expressão de compreensão/atenção.",
+        },
+        {
+          id: "letra-a",
+          name: "Letra A",
+          category: "Alfabeto Manual",
+          level: "Fácil",
+          emoji: "🅰️",
+          cm: "Punho fechado com o polegar apoiado ao lado do indicador.",
+          pa: "Espaço neutro na altura do ombro.",
+          mov: "Sem movimento.",
+          op: "Palma voltada para a frente.",
+          exp: "Neutra.",
+        },
+      ];
+
+      // Dicionário descritivo do Alfabeto Manual (Datilologia)
+      const ALPHABET_DESC = {
+        A: "Mão fechada em punho, polegar apoiado na lateral do indicador.",
+        B: "Quatro dedos juntos e estendidos para cima, polegar dobrado sobre a palma.",
+        C: 'Todos os dedos curvados juntos formando claramente a letra "C".',
+        D: "Indicador estendido para cima; polegar toca as pontas dos outros dedos formando um círculo.",
+        E: "Todos os dedos curvados para dentro, tocando ou quase tocando o polegar.",
+        F: "Indicador dobrado encostando no polegar (lado de fora), demais dedos estendidos juntos.",
+        G: 'Indicador estendido para cima e polegar paralelo ao lado, formando um "G" em pé.',
+        H: "Indicador e médio estendidos com o polegar no meio; faz um leve giro no pulso.",
+        I: "Mão fechada com apenas o dedo mínimo (mindinho) estendido para cima.",
+        J: 'Mesma posição da letra "I", desenhando a curva do "J" no ar.',
+        K: 'Igual ao "H", mas fazendo um movimento curto para cima.',
+        L: 'Indicador estendido para cima e polegar para o lado formando um "L".',
+        M: "Três dedos (indicador, médio e anelar) dobrados para baixo.",
+        N: "Dois dedos (indicador e médio) dobrados para baixo.",
+        O: 'Todos os dedos juntos curvados tocando a ponta do polegar, formando um "O".',
+        P: 'Igual ao "H", mas apontando para a frente/horizontalmente (sem movimento).',
+        Q: 'Igual ao "G", mas apontando para baixo.',
+        R: "Indicador e médio estendidos e cruzados um sobre o outro.",
+        S: "Punho fechado com o polegar cruzando na frente dos outros dedos.",
+        T: "Indicador dobrado com o polegar posicionado por dentro (entre o indicador e o médio).",
+        U: "Indicador e médio juntos e estendidos para cima.",
+        V: 'Indicador e médio estendidos para cima e separados formando um "V".',
+        W: 'Indicador, médio e anelar estendidos para cima e separados formando um "W".',
+        X: "Indicador em formato de gancho; puxa a mão levemente para trás.",
+        Y: "Mão fechada com polegar e dedo mínimo estendidos para fora.",
+        Z: 'Indicador estendido desenhando a letra "Z" no ar.',
+      };
+
+      const CATEGORIES = [
+        "Todos",
+        "Cumprimentos",
+        "Família",
+        "Cores",
+        "Números",
+        "Verbos do Dia a Dia",
+        "Alfabeto Manual",
+      ];
+
+      // ==========================================
+      // ESTADO GLOBAL & PERSISTÊNCIA (localStorage)
+      // ==========================================
+      let state = {
+        xp: 0,
+        streak: 1,
+        favorites: [],
+        mastered: [],
+        quizTotal: 0,
+        quizCorrect: 0,
+        customSigns: [],
+        lastVisit: new Date().toDateString(),
+      };
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem("praticalibras_state_v1");
+          if (saved) {
+            state = { ...state, ...JSON.parse(saved) };
+          }
+        } catch (e) {
+          console.warn("Erro ao carregar progresso:", e);
+        }
+        updateStatsUI();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem("praticalibras_state_v1", JSON.stringify(state));
+        } catch (e) {
+          console.warn("Erro ao salvar progresso:", e);
+        }
+        updateStatsUI();
+      }
+
+      function getAllSigns() {
+        return [...DEFAULT_SIGNS, ...state.customSigns];
+      }
+
+      function addXP(amount) {
+        state.xp += amount;
+        saveState();
+        showToast(`+${amount} XP conquistados!`, "fa-bolt text-amber-400");
+      }
+
+      function updateStatsUI() {
+        const totalSigns = getAllSigns().length;
+        const masteredCount = state.mastered.length;
+        const accuracy =
+          state.quizTotal > 0
+            ? Math.round((state.quizCorrect / state.quizTotal) * 100)
+            : 0;
+        const level = Math.floor(state.xp / 100) + 1;
+        const levelProgress = state.xp % 100;
+
+        document.getElementById("stat-mastered").textContent =
+          `${masteredCount} / ${totalSigns}`;
+        document.getElementById("stat-accuracy").textContent = `${accuracy}%`;
+        document.getElementById("stat-streak").textContent =
+          `${state.streak} ${state.streak === 1 ? "dia" : "dias"}`;
+        document.getElementById("stat-xp").textContent = `${state.xp} XP`;
+
+        document.getElementById("mobile-xp").textContent = `${state.xp} XP`;
+        document.getElementById("sidebar-xp").textContent = `${state.xp} XP`;
+        document.getElementById("sidebar-level").textContent = `Nível ${level}`;
+        document.getElementById("sidebar-xp-bar").style.width =
+          `${Math.max(5, levelProgress)}%`;
+      }
+
+      // Toast Helper
+      let toastTimeout;
+      function showToast(msg, iconClass = "fa-check-circle text-accent-400") {
+        const toast = document.getElementById("toast");
+        document.getElementById("toast-msg").textContent = msg;
+        document.getElementById("toast-icon").className =
+          `fa-solid ${iconClass}`;
+        toast.classList.remove("translate-y-20", "opacity-0");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.add("translate-y-20", "opacity-0");
+        }, 2800);
+      }
+
+      // ==========================================
+      // NAVEGAÇÃO POR ABAS
+      // ==========================================
+      function switchTab(tabId) {
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((el) => el.classList.add("hidden"));
+        document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("tab-active", btn.dataset.tab === tabId);
+        });
+
+        if (tabId === "dictionary") renderDictionary();
+        if (tabId === "flashcards") initFlashcards();
+        if (tabId === "custom") renderCustomSigns();
+        if (tabId === "datilologia") startDatilologia(false);
+      }
+
+      // ==========================================
+      // BANCO DE SINAIS (DICIONÁRIO)
+      // ==========================================
+      let currentDictCategory = "Todos";
+
+      function renderDictCategories() {
+        const container = document.getElementById("dict-categories");
+        container.innerHTML = CATEGORIES.map(
+          (cat) => `
+            <button onclick="selectDictCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition border ${currentDictCategory === cat ? "bg-brand-600 text-white border-brand-600 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}">
+              ${cat}
+            </button>
+          `,
+        ).join("");
+      }
+
+      function selectDictCategory(cat) {
+        currentDictCategory = cat;
+        renderDictCategories();
+        renderDictionary();
+      }
+
+      function toggleFavorite(id) {
+        if (state.favorites.includes(id)) {
+          state.favorites = state.favorites.filter((i) => i !== id);
+          showToast("Removido dos favoritos", "fa-heart text-slate-400");
+        } else {
+          state.favorites.push(id);
+          showToast("Adicionado aos favoritos!", "fa-heart text-rose-400");
+        }
+        saveState();
+        renderDictionary();
+      }
+
+      function toggleMastered(id) {
+        if (state.mastered.includes(id)) {
+          state.mastered = state.mastered.filter((i) => i !== id);
+          showToast("Marcado como em estudo");
+        } else {
+          state.mastered.push(id);
+          addXP(10);
+        }
+        saveState();
+        renderDictionary();
+      }
+
+      function renderDictionary() {
+        const query = document
+          .getElementById("dict-search")
+          .value.toLowerCase();
+        const grid = document.getElementById("dict-grid");
+        const signs = getAllSigns().filter((s) => {
+          const matchCat =
+            currentDictCategory === "Todos" ||
+            s.category === currentDictCategory;
+          const matchText =
+            s.name.toLowerCase().includes(query) ||
+            (s.cm && s.cm.toLowerCase().includes(query)) ||
+            (s.pa && s.pa.toLowerCase().includes(query));
+          return matchCat && matchText;
+        });
+
+        if (signs.length === 0) {
+          grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">
+              <i class="fa-solid fa-magnifying-glass text-3xl mb-2"></i>
+              <p class="font-medium text-sm">Nenhum sinal encontrado para esta busca.</p>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = signs
+          .map((s) => {
+            const isFav = state.favorites.includes(s.id);
+            const isMast = state.mastered.includes(s.id);
+            return `
+              <div class="bg-white rounded-2xl border ${isMast ? "border-emerald-300 ring-1 ring-emerald-100" : "border-slate-200"} p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-2xl">
+                        ${s.emoji || "🤟"}
+                      </div>
+                      <div>
+                        <h4 class="font-extrabold text-slate-900">${s.name}</h4>
+                        <span class="text-[11px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md">${s.category}</span>
+                      </div>
+                    </div>
+                    <button onclick="toggleFavorite('${s.id}')" class="w-8 h-8 rounded-lg flex items-center justify-center transition ${isFav ? "text-rose-500 bg-rose-50" : "text-slate-300 hover:bg-slate-100"}">
+                      <i class="${isFav ? "fa-solid" : "fa-regular"} fa-heart"></i>
+                    </button>
+                  </div>
+                  <div class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                    <p><strong class="text-slate-800">CM:</strong> ${s.cm || "-"}</p>
+                    <p><strong class="text-slate-800">PA:</strong> ${s.pa || "-"}</p>
+                    <p><strong class="text-slate-800">Mov.:</strong> ${s.mov || "-"}</p>
+                    <p><strong class="text-slate-800">EF:</strong> ${s.exp || "Neutra"}</p>
+                  </div>
+                </div>
+                <button onclick="toggleMastered('${s.id}')" class="mt-4 w-full py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${isMast ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 hover:bg-slate-200 text-slate-700"}">
+                  <i class="fa-solid ${isMast ? "fa-check-double" : "fa-check"}"></i>
+                  ${isMast ? "Sinal Dominado" : "Marcar como Dominado"}
+                </button>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // ==========================================
+      // FLASHCARDS
+      // ==========================================
+      let fcDeck = [];
+      let fcIndex = 0;
+      let fcInverted = false;
+
+      function populateFlashcardCategories() {
+        const sel = document.getElementById("fc-category");
+        sel.innerHTML = CATEGORIES.map(
+          (c) => `<option value="${c}">${c}</option>`,
+        ).join("");
+      }
+
+      function initFlashcards() {
+        const cat = document.getElementById("fc-category").value;
+        fcDeck = getAllSigns().filter(
+          (s) => cat === "Todos" || s.category === cat,
+        );
+        if (fcDeck.length === 0) fcDeck = getAllSigns();
+        fcIndex = 0;
+        document
+          .getElementById("flashcard-inner")
+          .classList.remove("rotate-y-180");
+        renderFlashcard();
+      }
+
+      function renderFlashcard() {
+        const s = fcDeck[fcIndex];
+        document.getElementById("fc-counter").textContent =
+          `Sinal ${fcIndex + 1} de ${fcDeck.length}`;
+        const isMast = state.mastered.includes(s.id);
+        const badge = document.getElementById("fc-status-badge");
+        badge.textContent = isMast ? "Dominado" : "Em estudo";
+        badge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${isMast ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`;
+
+        if (!fcInverted) {
+          document.getElementById("fc-front-cat").textContent = s.category;
+          document.getElementById("fc-front-visual").textContent =
+            s.emoji || "🤟";
+          document.getElementById("fc-front-title").textContent = s.name;
+          document.getElementById("fc-front-hint").textContent =
+            "Clique no cartão para revelar os 5 parâmetros";
+        } else {
+          document.getElementById("fc-front-cat").textContent =
+            "Adivinhe o Sinal";
+          document.getElementById("fc-front-visual").textContent = "❓";
+          document.getElementById("fc-front-title").textContent =
+            "Qual é este sinal?";
+          document.getElementById("fc-front-hint").textContent =
+            `CM: ${s.cm} • PA: ${s.pa}`;
+        }
+
+        document.getElementById("fc-back-title").textContent = s.name;
+        document.getElementById("fc-back-cat").textContent = s.category;
+        document.getElementById("fc-back-params").innerHTML = `
+            <p><strong class="text-accent-300">Configuração de Mão:</strong> ${s.cm || "-"}</p>
+            <p><strong class="text-accent-300">Ponto de Articulação:</strong> ${s.pa || "-"}</p>
+            <p><strong class="text-accent-300">Movimento:</strong> ${s.mov || "-"}</p>
+            <p><strong class="text-accent-300">Orientação da Palma:</strong> ${s.op || "Padrão"}</p>
+            <p><strong class="text-accent-300">Expressão Facial:</strong> ${s.exp || "Neutra"}</p>
+          `;
+      }
+
+      function flipFlashcard() {
+        document
+          .getElementById("flashcard-inner")
+          .classList.toggle("rotate-y-180");
+      }
+
+      function toggleFlashcardMode() {
+        fcInverted = !fcInverted;
+        document
+          .getElementById("flashcard-inner")
+          .classList.remove("rotate-y-180");
+        renderFlashcard();
+      }
+
+      function nextFlashcard() {
+        fcIndex = (fcIndex + 1) % fcDeck.length;
+        document
+          .getElementById("flashcard-inner")
+          .classList.remove("rotate-y-180");
+        renderFlashcard();
+      }
+
+      function prevFlashcard() {
+        fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+        document
+          .getElementById("flashcard-inner")
+          .classList.remove("rotate-y-180");
+        renderFlashcard();
+      }
+
+      function markFlashcardMastered() {
+        const s = fcDeck[fcIndex];
+        if (!state.mastered.includes(s.id)) {
+          state.mastered.push(s.id);
+          addXP(10);
+        } else {
+          showToast("Este sinal já está marcado como dominado!");
+        }
+        renderFlashcard();
+      }
+
+      // ==========================================
+      // MODO QUIZ INTERATIVO
+      // ==========================================
+      let quizQuestions = [];
+      let quizIdx = 0;
+      let quizRoundScore = 0;
+
+      function startQuiz() {
+        const pool = getAllSigns().sort(() => 0.5 - Math.random());
+        quizQuestions = pool
+          .slice(0, Math.min(5, pool.length))
+          .map((target) => {
+            const distractors = pool
+              .filter((s) => s.id !== target.id)
+              .slice(0, 3);
+            const options = [target, ...distractors].sort(
+              () => 0.5 - Math.random(),
+            );
+            return {
+              target,
+              options,
+              question: `Qual sinal corresponde a esta descrição? "${target.cm}" — feito em: ${target.pa}.`,
+            };
+          });
+        quizIdx = 0;
+        quizRoundScore = 0;
+        document.getElementById("quiz-start-screen").classList.add("hidden");
+        document.getElementById("quiz-result-screen").classList.add("hidden");
+        document
+          .getElementById("quiz-active-screen")
+          .classList.remove("hidden");
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        const q = quizQuestions[quizIdx];
+        document.getElementById("quiz-progress-text").textContent =
+          `Pergunta ${quizIdx + 1} de ${quizQuestions.length}`;
+        document.getElementById("quiz-score-badge").textContent =
+          `${quizRoundScore} acertos`;
+        document.getElementById("quiz-progress-bar").style.width =
+          `${((quizIdx + 1) / quizQuestions.length) * 100}%`;
+        document.getElementById("quiz-question").textContent = q.question;
+        document.getElementById("quiz-feedback").classList.add("hidden");
+        document.getElementById("quiz-next-btn").classList.add("hidden");
+
+        document.getElementById("quiz-options").innerHTML = q.options
+          .map(
+            (opt) => `
+            <button onclick="answerQuiz('${opt.id}')" class="quiz-opt-btn text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 font-bold text-slate-800 transition flex items-center gap-3">
+              <span class="text-xl">${opt.emoji || "🤟"}</span>
+              <span>${opt.name}</span>
+            </button>
+          `,
+          )
+          .join("");
+      }
+
+      function answerQuiz(selectedId) {
+        const q = quizQuestions[quizIdx];
+        const isCorrect = selectedId === q.target.id;
+        const btns = document.querySelectorAll(".quiz-opt-btn");
+        btns.forEach((b) => (b.disabled = true));
+
+        state.quizTotal++;
+        const fb = document.getElementById("quiz-feedback");
+        const fbTitle = document.getElementById("quiz-feedback-title");
+        const fbDesc = document.getElementById("quiz-feedback-desc");
+
+        if (isCorrect) {
+          state.quizCorrect++;
+          quizRoundScore++;
+          fb.className =
+            "p-4 rounded-2xl text-sm border bg-emerald-50 border-emerald-200 text-emerald-800";
+          fbTitle.textContent = "🎉 Resposta Correta! (+20 XP)";
+          addXP(20);
+        } else {
+          fb.className =
+            "p-4 rounded-2xl text-sm border bg-rose-50 border-rose-200 text-rose-800";
+          fbTitle.textContent = `Ops! A resposta correta era: ${q.target.name}`;
+        }
+        fbDesc.textContent = `Movimento: ${q.target.mov} | Expressão Facial: ${q.target.exp}`;
+        fb.classList.remove("hidden");
+        document.getElementById("quiz-score-badge").textContent =
+          `${quizRoundScore} acertos`;
+        document.getElementById("quiz-next-btn").classList.remove("hidden");
+        saveState();
+      }
+
+      function nextQuizQuestion() {
+        quizIdx++;
+        if (quizIdx < quizQuestions.length) {
+          renderQuizQuestion();
+        } else {
+          document.getElementById("quiz-active-screen").classList.add("hidden");
+          document
+            .getElementById("quiz-result-screen")
+            .classList.remove("hidden");
+          document.getElementById("quiz-result-summary").textContent =
+            `Você acertou ${quizRoundScore} de ${quizQuestions.length} perguntas!`;
+          document.getElementById("quiz-result-xp").textContent =
+            `+${quizRoundScore * 20} XP ganhos!`;
+        }
+      }
+
+      // ==========================================
+      // DATILOLOGIA (SOLETRAÇÃO)
+      // ==========================================
+      let datiWord = "LIBRAS";
+      let datiIndex = 0;
+      let datiTimer = null;
+
+      function startDatilologia(autoPlay = false) {
+        datiStop();
+        const raw = document
+          .getElementById("dati-input")
+          .value.toUpperCase()
+          .replace(/[^A-Z]/g, "");
+        datiWord = raw || "LIBRAS";
+        document.getElementById("dati-input").value = datiWord;
+        datiIndex = 0;
+        renderDatilologia();
+        if (autoPlay) datiPlay();
+      }
+
+      function renderDatilologia() {
+        const letter = datiWord[datiIndex] || "L";
+        document.getElementById("dati-letter-display").textContent = letter;
+        document.getElementById("dati-hand-desc").textContent =
+          ALPHABET_DESC[letter] || "Posição de mão não encontrada.";
+        const preview = datiWord
+          .split("")
+          .map((ch, idx) =>
+            idx === datiIndex
+              ? `<span class="text-brand-600 underline decoration-2">${ch}</span>`
+              : ch,
+          )
+          .join(" ");
+        document.getElementById("dati-word-preview").innerHTML = preview;
+      }
+
+      function datiNext() {
+        datiIndex = (datiIndex + 1) % datiWord.length;
+        renderDatilologia();
+      }
+
+      function datiPrev() {
+        datiIndex = (datiIndex - 1 + datiWord.length) % datiWord.length;
+        renderDatilologia();
+      }
+
+      function datiPlay() {
+        const speed = parseInt(document.getElementById("dati-speed").value, 10);
+        document.getElementById("dati-play-btn").innerHTML =
+          '<i class="fa-solid fa-pause"></i> Pausar';
+        datiTimer = setInterval(datiNext, speed);
+      }
+
+      function datiStop() {
+        clearInterval(datiTimer);
+        datiTimer = null;
+        document.getElementById("dati-play-btn").innerHTML =
+          '<i class="fa-solid fa-play"></i> Automático';
+      }
+
+      function datiTogglePlay() {
+        if (datiTimer) datiStop();
+        else datiPlay();
+      }
+
+      // ==========================================
+      // MEUS SINAIS (CRUD)
+      // ==========================================
+      function openCustomModal(editId = null) {
+        document.getElementById("custom-form").reset();
+        document.getElementById("custom-id").value = "";
+        if (editId) {
+          const s = state.customSigns.find((i) => i.id === editId);
+          if (s) {
+            document.getElementById("modal-title").textContent = "Editar Sinal";
+            document.getElementById("custom-id").value = s.id;
+            document.getElementById("c-name").value = s.name;
+            document.getElementById("c-category").value = s.category;
+            document.getElementById("c-cm").value = s.cm;
+            document.getElementById("c-pa").value = s.pa;
+            document.getElementById("c-mov").value = s.mov;
+            document.getElementById("c-exp").value = s.exp || "";
+            document.getElementById("c-notes").value = s.notes || "";
+          }
+        } else {
+          document.getElementById("modal-title").textContent =
+            "Cadastrar Novo Sinal";
+        }
+        const modal = document.getElementById("custom-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeCustomModal() {
+        const modal = document.getElementById("custom-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function saveCustomSign(e) {
+        e.preventDefault();
+        const id = document.getElementById("custom-id").value;
+        const newSign = {
+          id: id || "custom_" + Date.now(),
+          name: document.getElementById("c-name").value.trim(),
+          category: document.getElementById("c-category").value,
+          level: "Personalizado",
+          emoji: "🤟",
+          cm: document.getElementById("c-cm").value.trim(),
+          pa: document.getElementById("c-pa").value.trim(),
+          mov: document.getElementById("c-mov").value.trim(),
+          op: "Conforme aula",
+          exp: document.getElementById("c-exp").value.trim() || "Neutra",
+          notes: document.getElementById("c-notes").value.trim(),
+        };
+
+        if (id) {
+          state.customSigns = state.customSigns.map((s) =>
+            s.id === id ? newSign : s,
+          );
+          showToast("Sinal atualizado com sucesso!");
+        } else {
+          state.customSigns.push(newSign);
+          addXP(15);
+        }
+        saveState();
+        closeCustomModal();
+        renderCustomSigns();
+      }
+
+      function deleteCustomSign(id) {
+        state.customSigns = state.customSigns.filter((s) => s.id !== id);
+        state.mastered = state.mastered.filter((i) => i !== id);
+        state.favorites = state.favorites.filter((i) => i !== id);
+        saveState();
+        renderCustomSigns();
+        showToast("Sinal removido.", "fa-trash text-rose-400");
+      }
+
+      function renderCustomSigns() {
+        const container = document.getElementById("custom-list");
+        if (state.customSigns.length === 0) {
+          container.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-3xl border border-dashed border-slate-300">
+              <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+              <h4 class="font-bold text-slate-700 mb-1">Nenhum sinal cadastrado ainda</h4>
+              <p class="text-xs text-slate-500 mb-4">Clique em "Novo Sinal" para registrar o que você aprendeu na sua aula de LIBRAS.</p>
+              <button onclick="openCustomModal()" class="bg-brand-50 text-brand-700 hover:bg-brand-100 px-4 py-2 rounded-xl text-xs font-bold transition">+ Cadastrar meu primeiro sinal</button>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = state.customSigns
+          .map(
+            (s) => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between mb-3">
+                  <div>
+                    <h4 class="font-extrabold text-slate-900">${s.name}</h4>
+                    <span class="text-[11px] font-bold bg-rose-50 text-rose-600 px-2 py-0.5 rounded-md">${s.category}</span>
+                  </div>
+                  <div class="flex gap-1">
+                    <button onclick="openCustomModal('${s.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 flex items-center justify-center transition">
+                      <i class="fa-solid fa-pen text-xs"></i>
+                    </button>
+                    <button onclick="deleteCustomSign('${s.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition">
+                      <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-3">
+                  <p><strong class="text-slate-800">CM:</strong> ${s.cm}</p>
+                  <p><strong class="text-slate-800">PA:</strong> ${s.pa}</p>
+                  <p><strong class="text-slate-800">Mov.:</strong> ${s.mov}</p>
+                  <p><strong class="text-slate-800">EF:</strong> ${s.exp}</p>
+                  ${s.notes ? `<p class="mt-2 p-2 bg-amber-50 rounded-lg text-amber-800"><i class="fa-solid fa-note-sticky mr-1"></i>${s.notes}</p>` : ""}
+                </div>
+              </div>
+            </div>
+          `,
+          )
+          .join("");
+      }
+
+      // Inicialização da Aplicação
+      window.addEventListener("DOMContentLoaded", () => {
+        loadState();
+        renderDictCategories();
+        populateFlashcardCategories();
+        renderDictionary();
+      });
+    </script>
+  </body>
+</html>
